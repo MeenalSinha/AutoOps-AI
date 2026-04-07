@@ -43,7 +43,7 @@ Return a JSON object with EXACTLY these fields:
         if compliance_rerouted:
             self.log(state,
                 f"COMPLIANCE RE-ROUTE ACTIVE\n"
-                f"  Constraint: {str(state.data.get("research_constraints",""))[:100]}\n"
+                f"  Constraint: {str(state.data.get('research_constraints',''))[:100]}\n"
                 f"  Task: Generate ONLY compliance-safe solutions",
                 data={"compliance_rerouted": True}
             )

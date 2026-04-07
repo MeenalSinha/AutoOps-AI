@@ -1,0 +1,81 @@
+# Global config for AutoOps AI Deployment to Google Cloud
+# Uses Cloud Run for both backend and frontend
+# Updated to use Artifact Registry
+
+steps:
+  # 1. Build and push Backend image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/autoops/backend', './backend']
+    id: 'build-backend'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/autoops/backend']
+    id: 'push-backend'
+
+  # 2. Deploy Backend to Cloud Run to get the URL
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - 'autoops-backend'
+      - '--image'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/autoops/backend'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--port'
+      - '8000'
+      - '--memory'
+      - '512Mi'
+      - '--set-env-vars'
+      - 'ENV=production,LOG_FORMAT=json'
+    id: 'deploy-backend'
+
+  # 3. Get Backend URL and Build Frontend image (passing the Backend URL)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        gcloud run services describe autoops-backend --region us-central1 --format 'value(status.url)' > /workspace/backend_url.txt
+    id: 'get-backend-url'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        BACKEND_URL=$(cat /workspace/backend_url.txt)
+        echo "Backend URL: $$BACKEND_URL"
+        docker build -t us-central1-docker.pkg.dev/$PROJECT_ID/autoops/frontend \
+          --build-arg VITE_API_URL=$$BACKEND_URL \
+          ./frontend
+    id: 'build-frontend'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/autoops/frontend']
+    id: 'push-frontend'
+
+  # 4. Deploy Frontend to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - 'autoops-frontend'
+      - '--image'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/autoops/frontend'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--port'
+      - '8080'
+    id: 'deploy-frontend'
+
+options:
+  logging: CLOUD_LOGGING_ONLY

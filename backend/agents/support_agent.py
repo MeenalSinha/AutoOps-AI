@@ -26,8 +26,8 @@ Extract only what is explicitly stated. Do not infer."""
 
     async def run(self, state: WorkflowState) -> WorkflowState:
         self.log(state,
-            f"INGESTING INCIDENT from '{state.data.get("source","api")}'\n"
-            f"  Reporter: {state.data.get("reporter","anonymous")} | Extracting structured data...")
+            f"INGESTING INCIDENT from '{state.data.get('source','api')}'\n"
+            f"  Reporter: {state.data.get('reporter','anonymous')} | Extracting structured data...")
 
         prompt = (
             f"Process this incident report (source: {state.data.get('source', 'api')}):\n\n"
