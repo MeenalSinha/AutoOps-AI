@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+*.egg-info/
+
+# Environment (NEVER commit secrets)
+.env
+backend/.env
+frontend/.env
+
+# Databases
+*.db
+*.sqlite
+
+# Node
+node_modules/
+dist/
+.parcel-cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp

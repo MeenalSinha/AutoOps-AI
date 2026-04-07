@@ -1,0 +1,221 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Design Tokens ────────────────────────────────────────────── */
+@layer base {
+  :root {
+    /* Surfaces */
+    --bg:          #f8fafc;
+    --surface-1:   #ffffff;
+    --surface-2:   #f1f5f9;
+    --surface-3:   #e2e8f0;
+    --surface-4:   #cbd5e1;
+
+    /* Borders */
+    --border:      rgba(99,102,241,0.12);
+    --border-2:    rgba(99,102,241,0.22);
+    --border-s:    rgba(0,0,0,0.06);
+
+    /* Text */
+    --tx-primary:  #1e293b;
+    --tx-second:   #64748b;
+    --tx-muted:    #94a3b8;
+    --tx-accent:   #4f46e5;
+
+    /* Accents */
+    --accent:      #6366f1;
+    --accent-glow: rgba(99,102,241,0.15);
+    --live:        #16a34a;
+    --live-glow:   rgba(22,163,74,0.15);
+    --warn:        #d97706;
+    --danger:      #dc2626;
+    --critical:    #ef4444;
+
+    /* Status colours */
+    --sev-critical: #ef4444;
+    --sev-high:     #f97316;
+    --sev-medium:   #eab308;
+    --sev-low:      #22c55e;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--tx-primary);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Subtle grid overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,0,0,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.015) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  code, pre, kbd, samp, .mono {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  }
+
+  h1, h2, h3 { color: var(--tx-primary); font-weight: 600; }
+
+  ::selection { background: rgba(99,102,241,0.15); color: var(--tx-primary); }
+}
+
+/* ── Component Layer ──────────────────────────────────────────── */
+@layer components {
+
+  .card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card-2 {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .card-glow {
+    background: var(--surface-1);
+    border: 1px solid var(--border-2);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(99,102,241,0.06);
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all;
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid rgba(99,102,241,0.6);
+    box-shadow: 0 2px 4px rgba(99,102,241,0.2);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #4f46e5;
+    box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all;
+    background: var(--surface-1);
+    color: var(--tx-primary);
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-2);
+    border-color: var(--border-2);
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all;
+    color: var(--tx-second);
+  }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--tx-primary); }
+
+  .input {
+    @apply w-full px-3 py-2 rounded-lg text-sm transition-all;
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--tx-primary);
+    outline: none;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.02);
+  }
+  .input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+  }
+
+  .nav-link {
+    @apply flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all cursor-pointer;
+    color: var(--tx-second);
+  }
+  .nav-link:hover { background: var(--surface-2); color: var(--tx-primary); }
+  .nav-link.active {
+    background: rgba(99,102,241,0.1);
+    color: var(--tx-accent);
+    border: 1px solid rgba(99,102,241,0.15);
+  }
+
+  .live-dot {
+    @apply w-2 h-2 rounded-full;
+    background: var(--live);
+    box-shadow: 0 0 6px var(--live-glow);
+    animation: signal 1.4s ease-in-out infinite;
+  }
+  .warn-dot {
+    @apply w-2 h-2 rounded-full;
+    background: var(--warn);
+    animation: signal 1.4s ease-in-out infinite;
+  }
+
+  .terminal {
+    background: #0f172a;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #8bf1b3;
+    padding: 12px;
+    overflow: auto;
+    line-height: 1.7;
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.2);
+  }
+
+  .log-entry {
+    @apply relative pl-4 py-3;
+    border-left: 2px solid var(--border);
+  }
+  .log-entry:hover { border-left-color: var(--accent); }
+
+  .section-header {
+    @apply flex items-center gap-2 text-xs font-semibold uppercase tracking-widest;
+    color: var(--tx-muted);
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); }
+
+  .progress-track {
+    background: var(--surface-3);
+    border-radius: 999px;
+    height: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 4px rgba(99,102,241,0.2);
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+  .progress-fill.complete { background: #16a34a; }
+}
+
+@keyframes signal {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(0.8); }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.slide-up  { animation: slide-up 0.25s ease-out forwards; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
